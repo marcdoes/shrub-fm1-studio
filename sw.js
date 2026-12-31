@@ -3,7 +3,7 @@
  * Subpath-safe (GitHub Pages compatible) + Network-First with Offline Cache Fallback.
  */
 
-const CACHE_NAME = 'shrub-fm1-studio-v1';
+const CACHE_NAME = 'shrub-fm1-studio-v2';
 
 const PRECACHE_ASSETS = [
   './',

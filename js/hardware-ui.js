@@ -412,8 +412,14 @@ export class HardwareUI {
     const whiteCount = whiteNotes.length; // 16 white keys in C..D 27-key layout
 
     const bindKeyPointer = (el, midi) => {
+      // Synchronous iPadOS WebKit audio unlock on touchstart
+      el.addEventListener('touchstart', () => {
+        this.app.audio.ensureContext();
+      }, { passive: true });
+
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        this.app.audio.ensureContext();
         el.setPointerCapture(e.pointerId);
         this.pointerNotes.set(e.pointerId, midi);
         this.app.handleNoteOn(midi, 0.88, 'keyboard');

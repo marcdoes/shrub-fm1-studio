@@ -361,14 +361,29 @@ export class ShrubAudioEngine {
   }
 
   ensureContext() {
+    // On iPadOS 17+ Safari, set AudioSession to 'playback' so the iPad Silent toggle does not mute Web Audio
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_) {}
+
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
       this._buildAudioGraph();
       this._startModLoop();
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    if (this.ctx.state !== 'running') {
+      try {
+        this.ctx.resume();
+        // iOS/iPadOS WebKit hardware wake: play a 1-sample silent buffer synchronously inside user gesture
+        const silentBuf = this.ctx.createBuffer(1, 1, 22050);
+        const src = this.ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(this.ctx.destination);
+        src.start(0);
+      } catch (_) {}
     }
     return this.ctx;
   }

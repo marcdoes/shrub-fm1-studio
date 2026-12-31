@@ -52,13 +52,30 @@ class ShrubStudioApp {
   }
 
   _unlockAudioOnFirstGesture() {
-    const unlock = () => {
-      this.audio.ensureContext();
+    const syncAudioBtn = () => {
       const btn = document.getElementById('btn-audio-init');
-      if (btn) btn.classList.add('active');
+      if (!btn) return;
+      const running = this.audio.ctx && this.audio.ctx.state === 'running';
+      btn.classList.toggle('active', Boolean(running));
+      btn.textContent = running ? '🔊 Audio ON' : '🔇 Tap for Sound';
     };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+
+    const unlock = () => {
+      const ctx = this.audio.ensureContext();
+      if (ctx) {
+        ctx.onstatechange = syncAudioBtn;
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(syncAudioBtn).catch(() => {});
+        }
+      }
+      syncAudioBtn();
+    };
+
+    // Keep listening across touchstart, touchend, click, pointerdown, and keydown so iPadOS Safari always unlocks
+    for (const ev of ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown']) {
+      window.addEventListener(ev, unlock, { passive: true });
+    }
+    syncAudioBtn();
   }
 
   _wireAudioAndClock() {
@@ -180,12 +197,28 @@ class ShrubStudioApp {
     // BPM Input
     document.getElementById('master-bpm')?.addEventListener('change', (e) => this.setBpm(Number(e.target.value)));
 
-    // Explicit Audio Init
+    // Explicit Audio Init + Audible Test Chime
     document.getElementById('btn-audio-init')?.addEventListener('click', () => {
-      this.audio.ensureContext();
-      this.auditionDemoNotes([60], 220);
-      document.getElementById('btn-audio-init').classList.add('active');
-      this.toast('Web Audio Engine unlocked and active');
+      const ctx = this.audio.ensureContext();
+      const finish = () => {
+        const btn = document.getElementById('btn-audio-init');
+        const running = ctx.state === 'running';
+        if (btn) {
+          btn.classList.toggle('active', running);
+          btn.textContent = running ? '🔊 Audio ON' : '🔇 Tap for Sound';
+        }
+        if (this.audioMode === 'hardware') {
+          this.toast('Audio ON — note: switch to "Web Audio Sim" to hear iPad speakers');
+        } else {
+          this.auditionDemoNotes([60, 67], 360);
+          this.toast(`Web Audio ${ctx.state.toUpperCase()} — playing test chime`);
+        }
+      };
+      if (ctx.state !== 'running') {
+        ctx.resume().then(finish).catch(finish);
+      } else {
+        finish();
+      }
     });
   }
 
