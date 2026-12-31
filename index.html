@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SHRUB FM-1" />
+  <meta name="theme-color" content="#090c12" />
+  <title>SHRUB FM-1 Studio — M-VAVE FM-1 Interactive Learning Studio & Simulator</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="stylesheet" href="./css/studio.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Studio Transport & Connection Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SHRUB</div>
+        <div>
+          <h1>FM-1 Mastery Studio</h1>
+          <span class="brand-sub">M-VAVE FM-1 (27-Key) • Wavetable / 303 / 12-Voice Drum Simulator</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="Studio Sections">
+        <button class="nav-tab active" data-tab="curriculum" role="tab" aria-selected="true">
+          <span class="tab-dot"></span>8-Module Curriculum
+        </button>
+        <button class="nav-tab" data-tab="synth" role="tab" aria-selected="false">
+          Synth &amp; FX Lab
+        </button>
+        <button class="nav-tab" data-tab="groovebox" role="tab" aria-selected="false">
+          Drums &amp; Sequencer
+        </button>
+        <button class="nav-tab" data-tab="genres" role="tab" aria-selected="false">
+          Genre Tracks
+        </button>
+        <button class="nav-tab" data-tab="drills" role="tab" aria-selected="false">
+          Drills &amp; Progress
+        </button>
+      </nav>
+
+      <div class="topbar-controls">
+        <!-- Dual Audio Mode Toggle -->
+        <div class="mode-switch" title="Switch between Web Audio Simulator and Hardware Web MIDI Monitor">
+          <button id="mode-sim-btn" class="mode-btn active" data-mode="simulator">Web Audio Sim</button>
+          <button id="mode-hw-btn" class="mode-btn" data-mode="hardware">FM-1 Hardware MIDI</button>
+        </div>
+
+        <!-- Master Transport -->
+        <div class="transport-group">
+          <button id="btn-play-transport" class="icon-btn play-btn" title="Start / Stop Master Clock & Sequencer">▶ Play</button>
+          <label class="bpm-box" title="Master BPM (FM-1: Tap GLO 3x → K1)">
+            <span>BPM</span>
+            <input id="master-bpm" type="number" min="40" max="220" value="116" />
+          </label>
+          <button id="btn-audio-init" class="icon-btn accent-btn" title="Initialize / Resume Web Audio">🔊 Audio Ready</button>
+        </div>
+
+        <!-- Progress pill -->
+        <div class="progress-pill" id="global-progress-pill" title="Overall SHRUB Mastery Progress">
+          <span id="global-progress-text">0% Mastery</span>
+          <div class="progress-mini-bar"><div id="global-progress-fill" style="width: 0%"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Web MIDI & Live Telemetry Ribbon -->
+    <section class="telemetry-bar">
+      <div class="midi-controls">
+        <button id="btn-midi-connect" class="btn-sm btn-cyan">⚡ Connect Web MIDI</button>
+        <span id="midi-status" class="status-badge status-idle">MIDI: Ready to scan</span>
+        <select id="midi-input-select" class="select-sm" aria-label="MIDI Input Device">
+          <option value="">Input: (None)</option>
+        </select>
+        <select id="midi-output-select" class="select-sm" aria-label="MIDI Output Device">
+          <option value="">Output: (None)</option>
+        </select>
+        <label class="checkbox-inline" title="Send 24 PPQN MIDI Clock to connected FM-1">
+          <input id="chk-midi-clock-out" type="checkbox" /> Clock Out
+        </label>
+        <label class="checkbox-inline" title="Sync BPM from incoming MIDI Clock">
+          <input id="chk-midi-clock-in" type="checkbox" /> Clock In
+        </label>
+      </div>
+
+      <div class="telemetry-readouts">
+        <div class="cc-monitor" id="midi-cc-monitor">CC: — | Note: —</div>
+        <div class="voice-meter">
+          <span>Voices:</span>
+          <strong id="voice-count-readout">0 / 16</strong>
+          <span id="draft-badge" class="pill-tag">POLY</span>
+        </div>
+        <canvas id="scope-canvas" width="200" height="32" aria-label="Live Audio Oscilloscope"></canvas>
+      </div>
+    </section>
+
+    <!-- Main Workspace Area -->
+    <main class="workspace">
+      <!-- Tab 1: 8-Module Interactive Curriculum -->
+      <section id="tab-curriculum" class="tab-panel active">
+        <div class="curriculum-layout">
+          <aside class="module-sidebar" id="module-sidebar"></aside>
+          <div class="module-content" id="module-content"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Full SHRUB Synth, 303, Mod Matrix & 7-Slot FX Lab -->
+      <section id="tab-synth" class="tab-panel">
+        <div id="synth-lab-root"></div>
+      </section>
+
+      <!-- Tab 3: 12-Voice Drum Synth, 8x64 X0X Sequencer, 8-Lane Motion & Song Mode -->
+      <section id="tab-groovebox" class="tab-panel">
+        <div id="groovebox-root"></div>
+      </section>
+
+      <!-- Tab 4: Genre Mastery Tracks (Synthwave, Ambient, Funk & Acid) -->
+      <section id="tab-genres" class="tab-panel">
+        <div id="genres-root"></div>
+      </section>
+
+      <!-- Tab 5: Real-Time Timing Drills, Build-This-Patch Challenges & Progress -->
+      <section id="tab-drills" class="tab-panel">
+        <div id="drills-root"></div>
+      </section>
+    </main>
+
+    <!-- Docked M-VAVE FM-1 Hardware Faceplate + 27-Key Visual Keyboard -->
+    <footer class="hardware-dock" id="hardware-dock">
+      <div class="dock-header">
+        <div class="dock-title">
+          <span class="hw-led"></span>
+          <strong>M-VAVE FM-1 Hardware Interface (SHRUB Firmware)</strong>
+          <span id="hw-shortcut-hint" class="shortcut-pill">Page: HOME • Tip: Click keys, use computer keys (Z–M, Q–P), or play your FM-1 over Web MIDI</span>
+        </div>
+        <div class="dock-actions">
+          <div class="quick-preset-bar">
+            <label for="quick-preset-select">Preset:</label>
+            <select id="quick-preset-select" class="select-sm"></select>
+          </div>
+          <button id="btn-toggle-dock" class="btn-sm">▾ Collapse Hardware</button>
+        </div>
+      </div>
+
+      <div class="hardware-body" id="hardware-body">
+        <!-- Left/Top FM-1 Control Faceplate -->
+        <div class="fm1-panel">
+          <div class="fm1-screen-col">
+            <div class="fm1-oled" id="fm1-oled">
+              <div class="oled-top">
+                <span id="oled-page-name">HOME / PATCH</span>
+                <span id="oled-bpm-mode">116 BPM • POLY</span>
+              </div>
+              <div class="oled-main" id="oled-main-text">01: INIT SERUM SAW</div>
+              <div class="oled-params" id="oled-params">
+                <div><span>K1</span><b id="oled-k1">WT 0%</b></div>
+                <div><span>K2</span><b id="oled-k2">CUT 12k</b></div>
+                <div><span>K3</span><b id="oled-k3">RES 15%</b></div>
+                <div><span>K4</span><b id="oled-k4">FX 25%</b></div>
+              </div>
+            </div>
+            <div class="fm1-knobs" id="fm1-knobs"></div>
+          </div>
+
+          <div class="fm1-buttons-col">
+            <div class="hw-btn-grid" id="hw-page-buttons">
+              <button class="hw-btn" data-hw="HOME" title="Return Home / Reset Active Warp">HOME</button>
+              <button class="hw-btn" data-hw="EDIT" title="Oscillators A & B, Sub, Noise, Filter">EDIT</button>
+              <button class="hw-btn" data-hw="ENV" title="Envelopes 1–3 (Amp, Filter, Mod)">ENV</button>
+              <button class="hw-btn" data-hw="LFO" title="LFO 1–4, Chaos 1–2 & 16-Slot Mod Matrix">LFO</button>
+              <button class="hw-btn" data-hw="SEL" title="Scale Lock, One-Finger Chords, Arp & FX Reorder">SEL</button>
+              <button class="hw-btn" data-hw="SEQ" title="8-Lane Motion Sequencer & Pattern Playback">SEQ</button>
+              <button class="hw-btn" data-hw="FX" title="7-Slot FX Rack & PUMP Sidechain">FX</button>
+              <button class="hw-btn" data-hw="GLOBAL" title="Global Mixer (1x), BPM (3x), Voicing, MIDI/MPE">GLOBAL</button>
+            </div>
+            <div class="hw-combo-row">
+              <button class="hw-btn hw-combo" data-hw="SEQ+HOME" title="Hold SEQ + HOME on FM-1 to enter 12-Voice Drum Mode">SEQ + HOME (Drums)</button>
+              <button class="hw-btn hw-combo" data-hw="SEQ+GLO" title="Hold SEQ + GLO on FM-1 to open 303 Acid Lane">SEQ + GLO (303)</button>
+              <button class="hw-btn hw-combo" data-hw="OCT-" id="btn-oct-down" title="Shift Keyboard Octave Down">OCT −</button>
+              <button class="hw-btn hw-combo" data-hw="OCT+" id="btn-oct-up" title="Shift Keyboard Octave Up">OCT +</button>
+              <span class="oct-readout" id="oct-readout">C3–D5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 27-Key Visual Keyboard (C to D, 2+ Octaves) -->
+        <div class="keyboard-wrapper">
+          <div class="keyboard-meta">
+            <span id="sel-scale-badge" class="pill-tag">SEL: Chromatic (Free)</span>
+            <span id="sel-chord-badge" class="pill-tag">Chord: Off</span>
+            <span id="arp-status-badge" class="pill-tag">Arp: Off</span>
+            <span class="kbd-hint">Keys: Z–M (lower) &amp; Q–P (upper) • Click/Drag or play FM-1</span>
+          </div>
+          <div class="keyboard-27" id="keyboard-27" role="group" aria-label="27-Key M-VAVE FM-1 Keyboard"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
